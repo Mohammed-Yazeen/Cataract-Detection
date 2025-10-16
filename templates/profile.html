@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Cataract Classification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Cataract Classification</div>
+        <div class="nav-buttons">
+            <a href="{{ url_for('dashboard') }}" class="nav-btn profile-btn">Dashboard</a>
+            <a href="{{ url_for('logout') }}" class="nav-btn logout-btn">Logout</a>
+        </div>
+    </nav>
+    <div class="container">
+        <header>
+            <h1>User Profile</h1>
+        </header>
+
+        <main>
+            <div class="profile-section">
+                <!-- Display any flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="user-info">
+                    <h2>Account Information</h2>
+                    <div class="info-group">
+                        <label>Username:</label>
+                        <span>{{ user['username'] if user else 'N/A' }}</span>
+                    </div>
+                    <div class="info-group">
+                        <label>Email:</label>
+                        <span>{{ user['email'] if user else 'N/A' }}</span>
+                    </div>
+                </div>
+
+                <div class="professional-info">
+                    <h2>Professional Information</h2>
+                    <form action="{{ url_for('profile') }}" method="POST" class="profile-form">
+                        <div class="form-group">
+                            <label for="doctor_type">Type of Doctor:</label>
+                            <select id="doctor_type" name="doctor_type" required>
+                                <option value="">Select Specialization</option>
+                                <option value="ophthalmologist" {% if user and user['doctor_type'] == 'ophthalmologist' %}selected{% endif %}>Ophthalmologist</option>
+                                <option value="optometrist" {% if user and user['doctor_type'] == 'optometrist' %}selected{% endif %}>Optometrist</option>
+                                <option value="other" {% if user and user['doctor_type'] == 'other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="years_worked">Years of Experience:</label>
+                            <input type="number" id="years_worked" name="years_worked" 
+                                   value="{{ user['years_worked'] if user and user['years_worked'] is not none else '' }}"
+                                   min="0" max="50" required>
+                        </div>
+                        <button type="submit" class="update-btn">Update Profile</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html> 
